@@ -1,261 +1,267 @@
-# Проект: Book API
+# 📚 Book Library API
 
-## Цель
+REST API для управления библиотекой книг с системой аутентификации и авторизации.
 
-- Создать REST API для управления библиотекой книг.
-- Пользователи могут регистрироваться, авторизовываться, просматривать книги, а авторизованные — добавлять отзывы и управлять своими записями.
-- Администратор имеет право управлять всеми книгами и пользователями.
-- Необходимо внутри репозитория создать Bruno коллекцию, которая будет описывать эндпоинты вашего REST API сервера
+## 🎯 Возможности
 
-_Хостить работу не надо_
+- ✅ Регистрация и авторизация пользователей (JWT)
+- ✅ Управление книгами (CRUD операции)
+- ✅ Система отзывов и рейтингов
+- ✅ Административная панель
+- ✅ Фильтрация книг по жанру, автору и году
+- ✅ Контроль доступа на основе ролей
 
-Перед сдачей работы создать:
-- 5 записей книг в БД
-- 5 отзывов
-- админа с кредами `admin:qwerty123`
-- юзера `user:qwerty123`
+## 🚀 Быстрый старт
 
----
+### Установка зависимостей
 
-## Основные сущности
-
-### 1. `User`
-
-| Поле        | Тип    | Описание                                  |
-| ----------- | ------ | ----------------------------------------- |
-| `id`        | number | Уникальный идентификатор                  |
-| `username`  | string | Имя пользователя                          |
-| `email`     | string | Email (уникальный)                        |
-| `password`  | string | Хэшированный пароль                       |
-| `role`      | string | Роль пользователя: `"user"` или `"admin"` |
-| `createdAt` | date   | Дата регистрации                          |
-
----
-
-### 2. `Book`
-
-| Поле          | Тип                   | Описание                 |
-| ------------- | --------------------- | ------------------------ |
-| `id`          | number                | Уникальный идентификатор |
-| `title`       | string                | Название книги           |
-| `author`      | string                | Автор                    |
-| `year`        | number                | Год издания              |
-| `genre`       | string                | Жанр                     |
-| `description` | string                | Описание                 |
-| `createdBy`   | number (FK → User.id) | Кто добавил книгу        |
-| `createdAt`   | date                  | Дата добавления          |
-
----
-
-### 3. `Review`
-
-| Поле        | Тип                   | Описание                 |
-| ----------- | --------------------- | ------------------------ |
-| `id`        | number                | Уникальный идентификатор |
-| `bookId`    | number (FK → Book.id) | Книга                    |
-| `userId`    | number (FK → User.id) | Автор отзыва             |
-| `rating`    | number (1–5)          | Оценка                   |
-| `comment`   | string                | Текст отзыва             |
-| `createdAt` | date                  | Дата публикации          |
-
----
-
-## Аутентификация
-
-Использовать JWT (JSON Web Token).
-Токен выдается при логине и передается в заголовке:
-`Authorization: Bearer <token>`
-
----
-
-## Эндпоинты
-
-### Auth
-
-| Метод  | URL                  | Описание                              | Доступ         |
-| ------ | -------------------- | ------------------------------------- | -------------- |
-| `POST` | `/api/auth/register` | Регистрация нового пользователя       | Публично       |
-| `POST` | `/api/auth/login`    | Вход, получение JWT                   | Публично       |
-| `GET`  | `/api/auth/profile`  | Получить данные текущего пользователя | Авторизованные |
-
----
-
-### Books
-
-| Метод    | URL              | Описание                                                  | Доступ         |
-| -------- | ---------------- | --------------------------------------------------------- | -------------- |
-| `GET`    | `/api/books`     | Получить список всех книг (с фильтрацией по жанру/автору) | Публично       |
-| `GET`    | `/api/books/:id` | Получить книгу по ID (с отзывами)                         | Публично       |
-| `POST`   | `/api/books`     | Добавить новую книгу                                      | Авторизованные |
-| `PUT`    | `/api/books/:id` | Обновить книгу (только автор или админ)                   | Авторизованные |
-| `DELETE` | `/api/books/:id` | Удалить книгу (только автор или админ)                    | Авторизованные |
-
----
-
-### Reviews
-
-| Метод  | URL                    | Описание                       | Доступ         |
-| ------ | ---------------------- | ------------------------------ | -------------- |
-| POST   | /api/books/:id/reviews | Добавить отзыв к книге         | Авторизованные |
-| GET    | /api/books/:id/reviews | Получить все отзывы к книге    | Публично       |
-| DELETE | /api/reviews/:id       | Удалить свой отзыв (или админ) | Авторизованные |
-
----
-
-### Admin
-
-| Метод  | URL                  | Описание                    | Доступ       |
-| ------ | -------------------- | --------------------------- | ------------ |
-| GET    | /api/admin/users     | Получить всех пользователей | Только админ |
-| DELETE | /api/admin/users/:id | Удалить пользователя        | Только админ |
-
----
-
-## Подсказки
-
-### Использование внешних ключей
-
-1. Включить поддержку внешних ключей
-
-```js
-const Database = require('better-sqlite3');
-const db = new Database('library.db');
-
-// Включаем поддержку внешних ключей
-db.pragma('foreign_keys = ON');
+```bash
+npm install
 ```
 
----
+### Запуск сервера
 
-2. Создать таблицы со связями
+```bash
+# Режим разработки (с автоперезагрузкой)
+npm run dev
 
-Каждая книга принадлежит какому-то пользователю (автору, который её добавил).
-
-```js
-db.exec(`
-  CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    username TEXT NOT NULL,
-    email TEXT UNIQUE NOT NULL
-  );
-`);
-
-db.exec(`
-  CREATE TABLE IF NOT EXISTS books (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    title TEXT NOT NULL,
-    author TEXT NOT NULL,
-    user_id INTEGER NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-  );
-`);
+# Продакшн режим
+npm start
 ```
 
----
+Сервер запустится на `http://localhost:3000`
 
-3. Вставка данных с учётом связи
+## 👥 Тестовые учетные данные
 
-Пример добавления пользователя и книги, связанной с ним по внешнему ключу:
+После первого запуска автоматически создаются:
 
-```js
-// Добавляем пользователя
-const insertUser = db.prepare('INSERT INTO users (username, email) VALUES (?, ?)');
-const result = insertUser.run('Alice', 'alice@example.com');
+**Администратор:**
+- Email: `admin@library.com`
+- Пароль: `qwerty123`
 
-// Добавляем книгу, указывая id пользователя
-const insertBook = db.prepare('INSERT INTO books (title, author, user_id) VALUES (?, ?, ?)');
-insertBook.run('The Great Adventure', 'Alice Johnson', result.lastInsertRowid);
+**Пользователь:**
+- Email: `user@library.com`
+- Пароль: `qwerty123`
 
-// либо если юзер уже существует
-const userQuery = db.prepare('SELECT * FROM users WHERE id = ?')
-const user = userQuery.get(id)
+## 📊 База данных
 
-const book = db.prepare('INSERT INTO books (title, author, user_id) VALUES (?, ?, ?)');
-insertBook.run('The Great Adventure', 'Alice Johnson', user.id);
+В базе данных автоматически создаются:
+- ✅ 2 пользователя (admin и user)
+- ✅ 5 книг
+- ✅ 5 отзывов
+
+## 🗂️ Структура проекта
+
+```
+.
+├── src/
+│   ├── config/
+│   │   └── database.js       # Конфигурация БД
+│   ├── middleware/
+│   │   └── auth.js           # Middleware авторизации
+│   ├── routes/
+│   │   ├── auth.js           # Роуты аутентификации
+│   │   ├── books.js          # Роуты книг
+│   │   ├── reviews.js        # Роуты отзывов
+│   │   └── admin.js          # Роуты администратора
+│   ├── utils/
+│   │   └── seed.js           # Заполнение БД
+│   └── index.js              # Точка входа
+├── bruno-collection/         # Bruno API коллекция
+├── library.db                # SQLite база данных
+├── .env                      # Переменные окружения
+└── package.json
 ```
 
----
+## 📡 API Endpoints
 
-### Получение данных с join
+### 🔐 Аутентификация (`/api/auth`)
 
-```js
-const booksWithUsers = db
-    .prepare(
-        ` SELECT books.id, books.title, books.author, users.username AS added_by FROM books JOIN users ON books.user_id = users.id `,
-    )
-    .all()
-console.log(booksWithUsers)
-```
+| Метод | Endpoint | Описание | Доступ |
+|-------|----------|----------|--------|
+| POST | `/register` | Регистрация | Публичный |
+| POST | `/login` | Вход | Публичный |
+| GET | `/profile` | Профиль пользователя | Авторизованный |
 
-Результат:
+### 📚 Книги (`/api/books`)
+
+| Метод | Endpoint | Описание | Доступ |
+|-------|----------|----------|--------|
+| GET | `/` | Список книг | Публичный |
+| GET | `/:id` | Книга по ID | Публичный |
+| POST | `/` | Создать книгу | Авторизованный |
+| PUT | `/:id` | Обновить книгу | Автор/Админ |
+| DELETE | `/:id` | Удалить книгу | Автор/Админ |
+
+### ⭐ Отзывы (`/api`)
+
+| Метод | Endpoint | Описание | Доступ |
+|-------|----------|----------|--------|
+| POST | `/books/:id/reviews` | Добавить отзыв | Авторизованный |
+| GET | `/books/:id/reviews` | Список отзывов | Публичный |
+| DELETE | `/reviews/:id` | Удалить отзыв | Автор/Админ |
+
+### 👑 Администрирование (`/api/admin`)
+
+| Метод | Endpoint | Описание | Доступ |
+|-------|----------|----------|--------|
+| GET | `/users` | Список пользователей | Только админ |
+| DELETE | `/users/:id` | Удалить пользователя | Только админ |
+| GET | `/stats` | Статистика | Только админ |
+
+## 🔑 Аутентификация
+
+API использует JWT токены. После успешного входа вы получите токен:
 
 ```json
-[
-    {
-        "id": 1,
-        "title": "The Great Adventure",
-        "author": "Alice Johnson",
-        "added_by": "Alice"
-    }
-]
-```
-
-### Проверка роли
-
-В мидлварке проверки авторизации прикрепляем к запросу пользователя из базы данных
-
-```js
-const user = db
-    .prepare(`SELECT * FROM users WHERE email = ?`)
-    .get(email)
-...
-req.user = user // прикрепляем пользователя к запросу
-```
-
-Создаем мидлварку, которая будет проверять роль
-
-```js
-function checkRole(...allowedRoles) {
-  return (req, res, next) => {
-    if (!req.user) {
-      return res.status(401).json({ message: 'Пользователь не авторизован' });
-    }
-
-    if (!allowedRoles.includes(req.user.role)) {
-      return res.status(403).json({ message: 'Доступ запрещен: недостаточно прав' });
-    }
-
-    next();
-  };
-};
-
-app.get('/users', auth, checkRole('admin'), (req, res) => {
-...
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": { ... }
 }
 ```
 
-Либо можно прямо в запросе, без дополнительного middleware делать проверку
+Используйте токен в заголовке запросов:
 
-```js
-app.post('/users', auth, (req, res) => {
-    if (!['admin'].includes(req.user.role)) {
-        return res
-            .status(403)
-            .json({ message: 'Доступ запрещен: недостаточно прав' })
-    }
-})
+```
+Authorization: Bearer <ваш_токен>
 ```
 
-## Документация
+## 📝 Примеры запросов
 
-- [Express.js](https://expressjs.com/)
-- [better-sqlite3](https://github.com/WiseLibs/better-sqlite3/blob/HEAD/docs/api.md)
+### Регистрация
 
-# Как сдавать
+```bash
+POST /api/auth/register
+Content-Type: application/json
 
-- Создайте форк репозитория в вашей организации с названием-этого-репозитория-вашафамилия
-- Используя ветку wip сделайте задание
-- Зафиксируйте изменения в вашем репозитории
-- Когда документ будет готов - создайте пул реквест из ветки wip (вашей) на ветку main (тоже вашу) и укажите меня (ktkv419) как reviewer
+{
+  "username": "newuser",
+  "email": "newuser@example.com",
+  "password": "password123"
+}
+```
 
-Не мержите сами коммит, это сделаю я после проверки задания
+### Вход
+
+```bash
+POST /api/auth/login
+Content-Type: application/json
+
+{
+  "email": "user@library.com",
+  "password": "qwerty123"
+}
+```
+
+### Создание книги
+
+```bash
+POST /api/books
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "title": "Новая книга",
+  "author": "Автор",
+  "year": 2024,
+  "genre": "Фантастика",
+  "description": "Описание"
+}
+```
+
+### Добавление отзыва
+
+```bash
+POST /api/books/1/reviews
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "rating": 5,
+  "comment": "Отличная книга!"
+}
+```
+
+### Фильтрация книг
+
+```bash
+GET /api/books?genre=Фантастика&author=Оруэлл&year=1949
+```
+
+## 🧪 Тестирование с Bruno
+
+В проекте включена полная коллекция Bruno для тестирования API.
+
+### Установка Bruno
+
+Скачайте Bruno с [официального сайта](https://www.usebruno.com/)
+
+### Использование коллекции
+
+1. Откройте Bruno
+2. Выберите "Open Collection"
+3. Укажите папку `bruno-collection`
+4. Используйте окружение "Local"
+
+### Порядок тестирования
+
+1. **Login Admin** - войдите как администратор (токен сохранится автоматически)
+2. **Login User** - войдите как пользователь (токен сохранится автоматически)
+3. Тестируйте остальные эндпоинты
+
+## 🛡️ Безопасность
+
+- Пароли хэшируются с использованием bcrypt
+- JWT токены с истечением через 24 часа
+- Проверка прав доступа на уровне middleware
+- Валидация входных данных
+- Защита от SQL-инъекций (prepared statements)
+- Внешние ключи и каскадное удаление
+
+## 🗄️ Модель данных
+
+### User (Пользователь)
+```
+id          INTEGER PRIMARY KEY
+username    TEXT NOT NULL
+email       TEXT UNIQUE NOT NULL
+password    TEXT NOT NULL (хэшированный)
+role        TEXT NOT NULL (user/admin)
+createdAt   DATETIME
+```
+
+### Book (Книга)
+```
+id          INTEGER PRIMARY KEY
+title       TEXT NOT NULL
+author      TEXT NOT NULL
+year        INTEGER NOT NULL
+genre       TEXT NOT NULL
+description TEXT
+createdBy   INTEGER (FK → users.id)
+createdAt   DATETIME
+```
+
+### Review (Отзыв)
+```
+id          INTEGER PRIMARY KEY
+bookId      INTEGER (FK → books.id)
+userId      INTEGER (FK → users.id)
+rating      INTEGER (1-5)
+comment     TEXT NOT NULL
+createdAt   DATETIME
+UNIQUE(bookId, userId)
+```
+
+## 🔧 Технологии
+
+- **Node.js** - Runtime окружение
+- **Express** - Web фреймворк
+- **better-sqlite3** - SQLite база данных
+- **jsonwebtoken** - JWT аутентификация
+- **bcryptjs** - Хэширование паролей
+- **dotenv** - Управление переменными окружения
+
+## 📄 Лицензия
+
+ISC
