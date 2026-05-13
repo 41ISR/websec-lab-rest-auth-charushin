@@ -1,0 +1,28 @@
+info:
+  name: update books
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: http://localhost:3000/api/books/:id
+  headers:
+    - name: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywidXNlcm5hbWUiOiJhZG1pbiIsImVtYWlsIjoiZHNqdjEyZWUyM25AbWFpbC5ydSIsInBhc3N3b3JkIjoiJDJiJDEwJE9Sa1Nybks2VEZFMkw4Z1lObnFGTWVVOXV0Mkx1aVNHQjJBU0REQUR6d0s5aldiRlFQdnpDIiwicm9sZSI6InVzZXIiLCJjcmVhdGVkQXQiOiIyMDI1LTEyLTI1IDE0OjI4OjM3IiwiaWF0IjoxNzY2NjczODM3LCJleHAiOjE3NjY3NjAyMzd9.WrgJutSjcvCN-FZ7uDw0wKFCVpnTmzMedS7WmORzoZE
+  params:
+    - name: id
+      value: "2"
+      type: path
+  body:
+    type: json
+    data: |2-
+        {
+          "author": "Михаил"
+        }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

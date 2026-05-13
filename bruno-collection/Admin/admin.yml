@@ -1,0 +1,18 @@
+info:
+  name: admin
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://localhost:3000/api/admin/users
+  headers:
+    - name: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6OSwidXNlcm5hbWUiOiJhZG1pbjAwMDAiLCJlbWFpbCI6IjIyMjJAbWFpbC5ydSIsInBhc3N3b3JkIjoiJDJiJDEwJEhpelJtNFk4ek5MaUlaZDFsV2U4OE9PbmhzaHdWL1dUcUhoYjZ2WnBzRG93UUtacExzdGd5Iiwicm9sZSI6ImFkbWluIiwiY3JlYXRlZEF0IjoiMjAyNS0xMi0yNSAxNDo1NToyNSIsImlhdCI6MTc2NjY3NDU0OSwiZXhwIjoxNzY2NzYwOTQ5fQ.U7N8__9n3Dlt4sIcnKRHUkXL6JKuNxO8E0wyHnLcubc
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

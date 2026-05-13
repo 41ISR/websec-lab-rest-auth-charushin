@@ -1,0 +1,29 @@
+info:
+  name: reviews
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: http://localhost:3000/api/books/:id/reviews
+  headers:
+    - name: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTAsInVzZXJuYW1lIjoidXNlciIsImVtYWlsIjoiMTExMUBtYWlsLnJ1IiwicGFzc3dvcmQiOiIkMmIkMTAkL2VTRi5iUGdhZzJ3SDROY0I5ejVuLlB6c1dremlGM0cwSUM0YThsZ2JPaFhYbFdXTTAzSC4iLCJyb2xlIjoidXNlciIsImNyZWF0ZWRBdCI6IjIwMjUtMTItMjUgMTQ6NTc6NTciLCJpYXQiOjE3NjY2NzQ4MTQsImV4cCI6MTc2Njc2MTIxNH0.l9xmIWFETWCifhd4KpDpcuaYzUVeSrMYMmA-YgFhGCU
+  params:
+    - name: id
+      value: "8"
+      type: path
+  body:
+    type: json
+    data: |2-
+        {
+          "rating": "5",
+          "comment": "фильм бомба честно говоря"
+        }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

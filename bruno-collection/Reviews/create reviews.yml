@@ -1,0 +1,29 @@
+info:
+  name: create reviews
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:3000/api/books/:id/reviews
+  headers:
+    - name: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTAsInVzZXJuYW1lIjoidXNlciIsImVtYWlsIjoiMTExMUBtYWlsLnJ1IiwicGFzc3dvcmQiOiIkMmIkMTAkL2VTRi5iUGdhZzJ3SDROY0I5ejVuLlB6c1dremlGM0cwSUM0YThsZ2JPaFhYbFdXTTAzSC4iLCJyb2xlIjoidXNlciIsImNyZWF0ZWRBdCI6IjIwMjUtMTItMjUgMTQ6NTc6NTciLCJpYXQiOjE3NjY2NzQ4MTQsImV4cCI6MTc2Njc2MTIxNH0.l9xmIWFETWCifhd4KpDpcuaYzUVeSrMYMmA-YgFhGCU
+  params:
+    - name: id
+      value: "11"
+      type: path
+  body:
+    type: json
+    data: |2-
+        {
+          "rating": "1",
+          "comment": "фильм вообще полная отстойная фигня честно говоря"
+        }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
