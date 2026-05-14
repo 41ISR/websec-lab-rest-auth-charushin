@@ -1,0 +1,22 @@
+info:
+  name: delete user
+  type: http
+  seq: 2
+
+http:
+  method: DELETE
+  url: http://localhost:3000/api/admin/users/:id
+  headers:
+    - name: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MTEsInVzZXJuYW1lIjoiYWRtaW4iLCJlbWFpbCI6IjAwMDBAbWFpbC5ydSIsInBhc3N3b3JkIjoiJDJiJDEwJGJnWFRPY3VLQ3Fod1QyRS90M2ZXcU93ZTZabm5hUC5LOGRyNGU5Rm9seDBFQ2VYbTVSdThTIiwicm9sZSI6ImFkbWluIiwiY3JlYXRlZEF0IjoiMjAyNS0xMi0yNSAxNDo1ODoxNyIsImlhdCI6MTc2NjY3NDcwNCwiZXhwIjoxNzY2NzYxMTA0fQ.vzd2S5IeuylFJV_IklIiq-pROrN6HtekiO8jBtoXFDI
+  params:
+    - name: id
+      value: "9"
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

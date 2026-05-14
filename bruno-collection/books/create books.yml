@@ -1,0 +1,27 @@
+info:
+  name: create books
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: http://localhost:3000/api/books
+  headers:
+    - name: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwidXNlcm5hbWUiOiJhZG1pbiIsImVtYWlsIjoiZ295ZGFAbWFpbC5ydSIsInBhc3N3b3JkIjoiJDJiJDEwJEF6TFR0bDI4WHREdml6SXpVdDZMTHU1OFdJeFFHLlBGMGttZmhMcy9SYVlWQ0Vud01XV1BlIiwicm9sZSI6InVzZXIiLCJjcmVhdGVkQXQiOiIyMDI2LTA1LTEzIDE5OjE0OjMwIiwiaWF0IjoxNzc4Njk5NzAyLCJleHAiOjE3Nzg3ODYxMDJ9.NbcIeTAfuUHob_qVD7J-A99CLyS3x-nfPBs9FtCyfYY
+  body:
+    type: json
+    data: |2-
+        {
+          "title": "Гойды",
+          "year": "938",
+          "genre": "Война",
+          "author": "Гойда Гойдов"
+        }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
